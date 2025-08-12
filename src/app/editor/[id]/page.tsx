@@ -46,9 +46,14 @@ export default function EditorPage() {
     editorProps: {
       attributes: {
         class:
-          "prose prose-slate max-w-none p-4 border border-slate-200 rounded-lg bg-white text-slate-800 min-h-[300px] focus:outline-none focus:ring-2 focus:ring-coral-500 focus:border-transparent transition-all duration-200",
+          "prose prose-slate max-w-none p-5 border border-slate-200 rounded-xl bg-slate-50 text-slate-800 min-h-[300px] focus:outline-none focus:ring-2 focus:ring-pink-400 focus:border-transparent transition-all duration-200 shadow-sm hover:shadow-md",
         "data-placeholder": "Write your blog here...",
       },
+    },
+    onUpdate: ({ editor }) => {
+      if (editor.getText().trim().length > 0) {
+        setContentError("");
+      }
     },
   });
 
@@ -72,14 +77,14 @@ export default function EditorPage() {
     const user = auth.currentUser;
     if (!user) return alert("You must be logged in");
 
-    const content = editor?.getText().trim() || "";
+    const plainText = editor?.getText().trim() || "";
     let hasError = false;
 
     if (!title.trim()) {
       setTitleError("Title is required");
       hasError = true;
     }
-    if (!content) {
+    if (!plainText) {
       setContentError("Content is required");
       hasError = true;
     }
@@ -105,7 +110,6 @@ export default function EditorPage() {
         });
       }
       setShowModal(true);
-      setTimeout(() => router.push("/"), 1500);
     } catch (error) {
       console.error("Error saving post:", error);
       alert("Failed to save post");
@@ -134,7 +138,7 @@ export default function EditorPage() {
               className={`w-full p-3 border rounded-lg focus:outline-none focus:ring-2 ${
                 titleError
                   ? "border-red-500"
-                  : "border-slate-200 focus:ring-coral-500"
+                  : "border-slate-200 focus:ring-pink-400"
               }`}
             />
             {titleError && (
@@ -147,8 +151,8 @@ export default function EditorPage() {
               <EditorToolbar editor={editor} />
               <EditorContent
                 editor={editor}
-                className={`border rounded-lg ${
-                  contentError ? "border-red-500" : "border-slate-200"
+                className={`rounded-lg ${
+                  contentError ? "border border-red-500" : ""
                 }`}
               />
               {contentError && (
@@ -161,7 +165,7 @@ export default function EditorPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-lg transition-colors"
+              className="px-6 py-3 bg-pink-500 hover:bg-pink-600 text-white font-medium rounded-lg transition-colors"
             >
               {isSubmitting
                 ? "Publishing..."
@@ -175,7 +179,18 @@ export default function EditorPage() {
 
       {showModal && (
         <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-xl text-center max-w-sm w-full">
+          <div className="bg-white p-6 rounded-xl text-center max-w-sm w-full shadow-lg relative">
+            {/* Close button */}
+            <button
+              onClick={() => {
+                setShowModal(false);
+                router.push("/");
+              }}
+              className="absolute top-3 right-3 text-gray-500 hover:text-gray-700"
+            >
+              ✖
+            </button>
+
             <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <svg
                 xmlns="http://www.w3.org/2000/svg"

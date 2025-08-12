@@ -11,6 +11,7 @@ import {
   arrayRemove,
   onSnapshot,
 } from "firebase/firestore";
+import { FaHeart, FaRegHeart, FaCommentDots } from "react-icons/fa";
 
 export default function LikeCommentActions({ postId }: { postId: string }) {
   const [likes, setLikes] = useState(0);
@@ -18,7 +19,6 @@ export default function LikeCommentActions({ postId }: { postId: string }) {
   const [hasLiked, setHasLiked] = useState(false);
   const [user, setUser] = useState(auth.currentUser);
 
-  // Listen for auth state changes to get the user object reactively
   useEffect(() => {
     const unsubscribeAuth = auth.onAuthStateChanged((firebaseUser) => {
       setUser(firebaseUser);
@@ -31,7 +31,6 @@ export default function LikeCommentActions({ postId }: { postId: string }) {
 
     const postRef = doc(db, "posts", postId);
 
-    // Listen to likes in the post document
     const unsubscribePost = onSnapshot(postRef, (snap) => {
       if (snap.exists()) {
         const data = snap.data();
@@ -40,7 +39,6 @@ export default function LikeCommentActions({ postId }: { postId: string }) {
       }
     });
 
-    // Listen to comments subcollection for comment count
     const commentsRef = collection(db, "posts", postId, "comments");
     const commentsQuery = query(commentsRef);
     const unsubscribeComments = onSnapshot(commentsQuery, (snapshot) => {
@@ -62,18 +60,25 @@ export default function LikeCommentActions({ postId }: { postId: string }) {
   };
 
   return (
-    <div className="flex items-center gap-6 text-gray-700">
+    <div className="flex items-center gap-4">
+      {/* Like Button */}
       <button
         onClick={toggleLike}
-        className={`px-3 py-1 rounded-lg ${
+        className={`flex items-center gap-2 px-3 py-1.5 rounded-full shadow-sm transition-all duration-200 ${
           hasLiked
-            ? "bg-pink-500 text-white hover:bg-pink-600"
-            : "bg-gray-200 hover:bg-gray-300"
+            ? "bg-pink-100 text-pink-600 hover:bg-pink-200"
+            : "bg-gray-100 text-gray-600 hover:bg-gray-200"
         }`}
       >
-        ❤️ {likes}
+        {hasLiked ? <FaHeart className="text-pink-500" /> : <FaRegHeart />}
+        <span className="font-medium">{likes}</span>
       </button>
-      <div className="px-3 py-1 rounded-lg bg-gray-200">💬 {commentsCount}</div>
+
+      {/* Comments Display */}
+      <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 shadow-sm">
+        <FaCommentDots className="text-gray-500" />
+        <span className="font-medium">{commentsCount}</span>
+      </div>
     </div>
   );
 }

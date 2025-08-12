@@ -1,4 +1,3 @@
-// app/post/[id]/page.tsx
 import { db } from "@/app/lib/firebase";
 import { doc, getDoc } from "firebase/firestore";
 import { notFound } from "next/navigation";
@@ -55,50 +54,42 @@ export default async function PostPage({ params }: PostPageProps) {
     : "";
 
   return (
-    <main className="min-h-screen bg-slate-50 py-8">
-      <div className="max-w-2xl mx-auto px-4">
-        {/* Post Card */}
-        <article className="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
-          {/* Post Header */}
-          <div className="p-6 pb-4">
-            <h1 className="text-2xl font-bold text-slate-800 mb-2">
-              {post.title}
-            </h1>
-            <div className="flex items-center gap-2 text-slate-500 mb-4">
-              <span className="text-sm">
-                By {post.authorName || "Anonymous"}
-              </span>
-              <span className="text-slate-300">•</span>
-              <time className="text-sm">{date}</time>
-            </div>
-
-            {/* Post Content */}
-            <div
-              className="prose prose-sm max-w-none text-slate-700 mb-6"
-              dangerouslySetInnerHTML={{ __html: post.content }}
-            />
+    <main className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-12">
+      <div className="max-w-3xl mx-auto px-4">
+        {/* Post Header */}
+        <header className="text-center mb-10">
+          <h1 className="text-4xl font-extrabold text-slate-800 leading-tight mb-3">
+            {post.title}
+          </h1>
+          <div className="flex justify-center items-center gap-3 text-slate-500">
+            <span className="text-sm">✍ {post.authorName || "Anonymous"}</span>
+            <span className="text-slate-300">•</span>
+            <time className="text-sm">{date}</time>
           </div>
+        </header>
 
-          {/* Action Bar */}
-          <div className="px-6 py-3 bg-slate-50 border-t border-slate-100">
-            <PostOwnerControls post={post} />
-          </div>
+        {/* Post Content */}
+        <article className="bg-white rounded-xl shadow-lg border border-slate-200 p-8 prose prose-lg max-w-none prose-slate">
+          <div dangerouslySetInnerHTML={{ __html: post.content }} />
         </article>
 
-        {/* Like/Comment Actions */}
-        <div className="mt-6 bg-white rounded-lg shadow-sm border border-slate-200 p-4">
+        {/* Post Controls */}
+        <div className="mt-6 flex justify-between items-center bg-white rounded-lg border border-slate-200 shadow-sm p-4">
+          <PostOwnerControls post={post} />
           <LikeCommentActions postId={post.id} />
         </div>
 
         {/* Comments Section */}
-        <div className="mt-6 bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
-          <div className="p-4 border-b border-slate-100">
-            <h3 className="font-semibold text-slate-800">Comments</h3>
+        <section className="mt-8 bg-white rounded-xl shadow-md border border-slate-200">
+          <div className="p-5 border-b border-slate-100">
+            <h3 className="text-lg font-semibold text-slate-800">
+              💬 Comments
+            </h3>
           </div>
-          <div className="p-4">
+          <div className="p-5">
             <CommentSection postId={post.id} />
           </div>
-        </div>
+        </section>
       </div>
     </main>
   );
