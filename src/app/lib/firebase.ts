@@ -1,9 +1,8 @@
-// lib/firebase.ts
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
-// Replace these with your actual Firebase project config values
+// Replace these
 const firebaseConfig = {
   apiKey: "AIzaSyDVVon0KWL58yr1IXa8nkeHhfBUjEF09VQ",
   authDomain: "blog-platnext.firebaseapp.com",

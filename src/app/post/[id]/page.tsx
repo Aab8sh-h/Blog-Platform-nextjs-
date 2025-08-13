@@ -6,7 +6,7 @@ import PostOwnerControls from "@/app/components/PostOwnerControls";
 import CommentSection from "@/app/components/CommentSection";
 
 interface PostPageProps {
-  params: { id: string };
+  params: Promise<{ id: string }>; // Make params async
 }
 
 async function getPost(id: string) {
@@ -25,7 +25,8 @@ async function getPost(id: string) {
 }
 
 export default async function PostPage({ params }: PostPageProps) {
-  const post = await getPost(params.id);
+  const { id } = await params; // ✅ Await params before using
+  const post = await getPost(id);
   if (!post) return notFound();
 
   const date = post.createdAt
@@ -54,7 +55,10 @@ export default async function PostPage({ params }: PostPageProps) {
           </header>
 
           <article className="bg-white rounded-xl shadow-lg border border-slate-200 p-8 prose prose-lg max-w-none prose-slate">
-            <div dangerouslySetInnerHTML={{ __html: post.content }} />
+            <div
+              className="post-content"
+              dangerouslySetInnerHTML={{ __html: post.content }}
+            />
           </article>
 
           <section className="mt-8 bg-white rounded-xl shadow-md border border-slate-200">

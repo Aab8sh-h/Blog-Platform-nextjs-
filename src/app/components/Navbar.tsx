@@ -8,7 +8,7 @@ export default function Navbar() {
   const { user, loginWithGoogle, logout } = useAuth();
 
   return (
-    <nav className="w-full bg-white text-slate-800 px-6 py-4 flex justify-between items-center border-b border-slate-200 shadow-sm">
+    <nav className="sticky top-0 z-50 w-full bg-white text-slate-800 px-6 py-4 flex justify-between items-center border-b border-slate-200 shadow-sm">
       <Link
         href="/"
         className="text-2xl font-bold text-coral-500 hover:text-coral-600 transition-colors flex items-center gap-1"

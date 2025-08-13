@@ -25,6 +25,7 @@ const EditorToolbar = ({ editor }: { editor: any }) => {
 
   return (
     <div className="flex flex-wrap gap-3 mb-0 p-2 bg-blue-50 border border-blue-200 rounded">
+      {/* Undo */}
       <button
         type="button"
         onClick={() => editor.chain().focus().undo().run()}
@@ -33,6 +34,8 @@ const EditorToolbar = ({ editor }: { editor: any }) => {
       >
         ←
       </button>
+
+      {/* Redo */}
       <button
         type="button"
         onClick={() => editor.chain().focus().redo().run()}
@@ -41,6 +44,8 @@ const EditorToolbar = ({ editor }: { editor: any }) => {
       >
         →
       </button>
+
+      {/* Bold */}
       <button
         type="button"
         onClick={() => editor.chain().focus().toggleBold().run()}
@@ -48,6 +53,8 @@ const EditorToolbar = ({ editor }: { editor: any }) => {
       >
         <b>B</b>
       </button>
+
+      {/* Italic */}
       <button
         type="button"
         onClick={() => editor.chain().focus().toggleItalic().run()}
@@ -55,12 +62,32 @@ const EditorToolbar = ({ editor }: { editor: any }) => {
       >
         <i>I</i>
       </button>
+
+      {/* Underline */}
       <button
         type="button"
         onClick={() => editor.chain().focus().toggleUnderline().run()}
         className={buttonClass(editor.isActive("underline"))}
       >
         <u>U</u>
+      </button>
+
+      {/* Bullet List */}
+      <button
+        type="button"
+        onClick={() => editor.chain().focus().toggleBulletList().run()}
+        className={buttonClass(editor.isActive("bulletList"))}
+      >
+        • List
+      </button>
+
+      {/* Numbered List */}
+      <button
+        type="button"
+        onClick={() => editor.chain().focus().toggleOrderedList().run()}
+        className={buttonClass(editor.isActive("orderedList"))}
+      >
+        1. List
       </button>
     </div>
   );

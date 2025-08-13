@@ -116,7 +116,7 @@ export default function PostOwnerControls({ post }: { post: any }) {
                       Deleting...
                     </>
                   ) : (
-                    "Delete Forever"
+                    "Delete"
                   )}
                 </button>
               </div>

@@ -5,6 +5,8 @@ import { useParams, useRouter } from "next/navigation";
 import { auth, db } from "@/app/lib/firebase";
 import Placeholder from "@tiptap/extension-placeholder";
 import EditorToolbar from "@/app/components/EditorToolbar";
+import BulletList from "@tiptap/extension-bullet-list";
+import OrderedList from "@tiptap/extension-ordered-list";
 import {
   collection,
   addDoc,
@@ -33,7 +35,12 @@ export default function EditorPage() {
 
   const editor = useEditor({
     extensions: [
-      StarterKit,
+      StarterKit.configure({
+        bulletList: false,
+        orderedList: false,
+      }),
+      OrderedList,
+      BulletList,
       Placeholder.configure({
         placeholder: "Write your blog here...",
         showOnlyWhenEditable: true,
