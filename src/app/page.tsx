@@ -1,5 +1,5 @@
 import Link from "next/link";
-import LikeCommentActions from "@/app/components/LikeCommentActions";
+import LikeCommentActions from "@/components/LikeCommentActions";
 import { getPosts } from "@/app/lib/getPosts";
 
 export default async function HomePage() {

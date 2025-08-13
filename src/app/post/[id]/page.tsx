@@ -1,12 +1,12 @@
-import { db } from "@/app/lib/firebase";
+import { db } from "@/lib/firebase";
 import { doc, getDoc } from "firebase/firestore";
 import { notFound } from "next/navigation";
-import LikeCommentActions from "@/app/components/LikeCommentActions";
-import PostOwnerControls from "@/app/components/PostOwnerControls";
-import CommentSection from "@/app/components/CommentSection";
+import LikeCommentActions from "@/components/LikeCommentActions";
+import PostOwnerControls from "@/components/PostOwnerControls";
+import CommentSection from "@/components/CommentSection";
 
 interface PostPageProps {
-  params: Promise<{ id: string }>; // Make params async
+  params: Promise<{ id: string }>;
 }
 
 async function getPost(id: string) {
@@ -25,7 +25,7 @@ async function getPost(id: string) {
 }
 
 export default async function PostPage({ params }: PostPageProps) {
-  const { id } = await params; // ✅ Await params before using
+  const { id } = await params;
   const post = await getPost(id);
   if (!post) return notFound();
 

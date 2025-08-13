@@ -1,9 +1,9 @@
 "use client";
 
-import { useAuth } from "@/app/context/AuthContext";
+import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import { doc, deleteDoc } from "firebase/firestore";
-import { db } from "@/app/lib/firebase";
+import { db } from "@/lib/firebase";
 import { useState } from "react";
 
 export default function PostOwnerControls({ post }: { post: any }) {

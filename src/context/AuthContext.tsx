@@ -8,7 +8,7 @@ import {
   User,
 } from "firebase/auth";
 import { createContext, useContext, useEffect, useState } from "react";
-import { auth } from "@/app/lib/firebase";
+import { auth } from "@/lib/firebase";
 
 interface AuthContextType {
   user: User | null;

@@ -1,5 +1,5 @@
 import "./globals.css";
-import { AuthProvider } from "@/app/context/AuthContext";
+import { AuthProvider } from "@/context/AuthContext";
 import Navbar from "@/app/components/Navbar";
 export default function RootLayout({
   children,
