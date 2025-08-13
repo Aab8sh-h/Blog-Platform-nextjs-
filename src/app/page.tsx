@@ -1,6 +1,6 @@
 import Link from "next/link";
 import LikeCommentActions from "@/components/LikeCommentActions";
-import { getPosts } from "@/app/lib/getPosts";
+import { getPosts } from "@/lib/getPosts";
 
 export default async function HomePage() {
   const posts = await getPosts();

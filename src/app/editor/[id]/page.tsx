@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { auth, db } from "@/app/lib/firebase";
+import { auth, db } from "@/lib/firebase";
 import Placeholder from "@tiptap/extension-placeholder";
-import EditorToolbar from "@/app/components/EditorToolbar";
+import EditorToolbar from "@/components/EditorToolbar";
 import BulletList from "@tiptap/extension-bullet-list";
 import OrderedList from "@tiptap/extension-ordered-list";
 import {
