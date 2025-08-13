@@ -1,4 +1,3 @@
-// app/components/PostOwnerControls.tsx
 "use client";
 
 import { useAuth } from "@/app/context/AuthContext";
@@ -30,25 +29,25 @@ export default function PostOwnerControls({ post }: { post: any }) {
 
   return (
     <>
-      <div className="flex gap-4 mt-4">
+      <div className="flex gap-3 mt-4">
         <button
           onClick={() => router.push(`/editor/${post.id}`)}
-          className="px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white rounded-lg shadow-md transition-all duration-200 hover:shadow-lg"
+          className="px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white rounded-lg shadow-sm hover:shadow-md transition-all duration-200"
         >
-          Edit Post
+          ✏️ Edit Post
         </button>
         <button
           onClick={() => setShowDeleteModal(true)}
-          className="px-4 py-2 bg-pink-500 hover:bg-pink-600 text-white rounded-lg shadow-md transition-all duration-200 hover:shadow-lg"
+          className="px-4 py-2 bg-pink-500 hover:bg-pink-600 text-white rounded-lg shadow-sm hover:shadow-md transition-all duration-200"
         >
-          Delete Post
+          🗑 Delete Post
         </button>
       </div>
 
-      {/* Delete Confirmation Modal */}
+      {/* Delete Modal */}
       {showDeleteModal && (
         <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fadeIn">
-          <div className="bg-white rounded-xl shadow-xl overflow-hidden w-full max-w-md border border-sky-100">
+          <div className="bg-white rounded-2xl shadow-xl overflow-hidden w-full max-w-md border border-slate-200">
             <div className="p-6">
               <div className="flex items-center gap-3 mb-4">
                 <div className="p-2 rounded-full bg-pink-100 text-pink-500">
@@ -67,29 +66,29 @@ export default function PostOwnerControls({ post }: { post: any }) {
                     />
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold text-gray-800">
+                <h3 className="text-xl font-semibold text-slate-800">
                   Delete this post?
                 </h3>
               </div>
 
-              <p className="text-gray-600 mb-6 pl-11">
-                This will permanently delete your post. You can't undo this
-                action.
+              <p className="text-slate-600 mb-6 pl-11 leading-relaxed">
+                This action will permanently delete your post. You cannot undo
+                this.
               </p>
 
               <div className="flex justify-end gap-3">
                 <button
                   onClick={() => setShowDeleteModal(false)}
-                  className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200"
+                  className="px-4 py-2 text-slate-700 hover:bg-slate-100 rounded-lg transition-colors duration-200"
                   disabled={isDeleting}
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleDelete}
-                  className={`px-4 py-2 rounded-lg transition-colors duration-200 flex items-center gap-2 ${
+                  className={`px-4 py-2 rounded-lg flex items-center gap-2 text-white transition-colors duration-200 shadow-sm hover:shadow-md ${
                     isDeleting ? "bg-pink-400" : "bg-pink-500 hover:bg-pink-600"
-                  } text-white`}
+                  }`}
                   disabled={isDeleting}
                 >
                   {isDeleting ? (

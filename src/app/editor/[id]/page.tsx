@@ -180,7 +180,6 @@ export default function EditorPage() {
       {showModal && (
         <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
           <div className="bg-white p-6 rounded-xl text-center max-w-sm w-full shadow-lg relative">
-            {/* Close button */}
             <button
               onClick={() => {
                 setShowModal(false);

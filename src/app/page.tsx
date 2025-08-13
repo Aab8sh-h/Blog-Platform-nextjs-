@@ -1,17 +1,6 @@
-import { db } from "@/app/lib/firebase";
-import { collection, getDocs, orderBy, query } from "firebase/firestore";
 import Link from "next/link";
 import LikeCommentActions from "@/app/components/LikeCommentActions";
-
-async function getPosts() {
-  const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
-  const snapshot = await getDocs(q);
-
-  return snapshot.docs.map((doc) => ({
-    id: doc.id,
-    ...doc.data(),
-  })) as any[];
-}
+import { getPosts } from "@/app/lib/getPosts";
 
 export default async function HomePage() {
   const posts = await getPosts();
@@ -19,18 +8,16 @@ export default async function HomePage() {
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900 py-10">
       <div className="max-w-5xl mx-auto px-4">
-        {/* Header */}
         <div className="mb-10 text-center">
           <h1 className="text-4xl md:text-5xl font-extrabold text-slate-800 tracking-tight mb-3">
             📰 Latest Posts
           </h1>
           <p className="text-lg text-slate-500 max-w-2xl mx-auto">
             Discover inspiring stories, expert insights, and creative ideas from
-            our community of writers.
+            a community of writers.
           </p>
         </div>
 
-        {/* Post List Container */}
         <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
           {posts.map((post, index) => (
             <div
@@ -59,18 +46,11 @@ export default async function HomePage() {
           ))}
         </div>
 
-        {/* Empty State */}
         {posts.length === 0 && (
           <div className="text-center py-20">
             <p className="text-lg text-slate-500 mb-4">
               No posts yet. Be the first to share your story!
             </p>
-            <Link
-              href="/editor/new"
-              className="inline-block px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white font-medium rounded-lg shadow-sm transition-colors"
-            >
-              Create Your First Post
-            </Link>
           </div>
         )}
       </div>
