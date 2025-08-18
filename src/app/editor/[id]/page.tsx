@@ -19,6 +19,10 @@ import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 
 export default function EditorPage() {
+  const TITLE_MIN = 5;
+  const TITLE_MAX = 120;
+  const CONTENT_MIN = 50;
+  const CONTENT_MAX = 1000;
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
 
@@ -28,6 +32,21 @@ export default function EditorPage() {
   const [isMounted, setIsMounted] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [titleCount, setTitleCount] = useState(0);
+  const [contentCount, setContentCount] = useState(0);
+  const titleLen = title.trim().length;
+  const titleTooShort = titleLen < TITLE_MIN;
+  const titleTooLong = titleLen > TITLE_MAX;
+
+  const contentTooShort = contentCount < CONTENT_MIN;
+  const contentTooLong = contentCount > CONTENT_MAX;
+
+  const formInvalid =
+    titleTooShort ||
+    titleTooLong ||
+    contentTooShort ||
+    contentTooLong ||
+    isSubmitting;
 
   useEffect(() => {
     setIsMounted(true);
@@ -57,8 +76,21 @@ export default function EditorPage() {
         "data-placeholder": "Write your blog here...",
       },
     },
+    onCreate: ({ editor }) => {
+      const txt = editor
+        .getText()
+        .replace(/\u200b/g, "")
+        .trim();
+      setContentCount(txt.length);
+    },
     onUpdate: ({ editor }) => {
-      if (editor.getText().trim().length > 0) {
+      const txt = editor
+        .getText()
+        .replace(/\u200b/g, "")
+        .trim();
+      setContentCount(txt.length);
+
+      if (txt.length > 0) {
         setContentError("");
       }
     },
@@ -74,6 +106,19 @@ export default function EditorPage() {
           setTitle(data.title || "");
           editor.commands.setContent(data.content || "");
         }
+        if (snap.exists()) {
+          const data = snap.data();
+          const nextTitle = data.title || "";
+          setTitle(nextTitle);
+          setTitleCount(nextTitle.trim().length);
+
+          editor.commands.setContent(data.content || "");
+          const plain = editor
+            .getText()
+            .replace(/\u200b/g, "")
+            .trim();
+          setContentCount(plain.length);
+        }
       };
       fetchPost();
     }
@@ -86,15 +131,35 @@ export default function EditorPage() {
 
     const plainText = editor?.getText().trim() || "";
     let hasError = false;
-
     if (!title.trim()) {
       setTitleError("Title is required");
       hasError = true;
+    } else if (
+      title.trim().length < TITLE_MIN ||
+      title.trim().length > TITLE_MAX
+    ) {
+      setTitleError(
+        `Title must be between ${TITLE_MIN} and ${TITLE_MAX} characters.`
+      );
+      hasError = true;
+    } else {
+      setTitleError("");
     }
     if (!plainText) {
       setContentError("Content is required");
       hasError = true;
+    } else if (
+      plainText.length < CONTENT_MIN ||
+      plainText.length > CONTENT_MAX
+    ) {
+      setContentError(
+        `Content must be between ${CONTENT_MIN} and ${CONTENT_MAX} characters.`
+      );
+      hasError = true;
+    } else {
+      setContentError("");
     }
+
     if (hasError) return;
 
     const htmlContent = editor?.getHTML() || "";
@@ -124,7 +189,6 @@ export default function EditorPage() {
       setIsSubmitting(false);
     }
   };
-
   return (
     <div className="min-h-screen bg-slate-50 py-8">
       <div className="max-w-3xl mx-auto p-6 bg-white rounded-xl shadow-sm border border-slate-200">
@@ -139,8 +203,17 @@ export default function EditorPage() {
               placeholder="Post Title"
               value={title}
               onChange={(e) => {
-                setTitle(e.target.value);
-                setTitleError("");
+                const raw = e.target.value;
+                const v = raw.slice(0, TITLE_MAX);
+                setTitle(v);
+                setTitleCount(v.trim().length);
+
+                if (
+                  v.trim().length >= TITLE_MIN &&
+                  v.trim().length <= TITLE_MAX
+                ) {
+                  setTitleError("");
+                }
               }}
               className={`w-full p-3 border rounded-lg focus:outline-none focus:ring-2 ${
                 titleError
@@ -148,9 +221,13 @@ export default function EditorPage() {
                   : "border-slate-200 focus:ring-pink-400"
               }`}
             />
+
             {titleError && (
-              <p className="mt-1 text-sm text-red-500">{titleError}</p>
+              <p className="text-red-500 text-sm mt-1">{titleError}</p>
             )}
+            <div className="mt-1 text-xs text-slate-500 flex justify-end">
+              <span>{titleCount}</span>
+            </div>
           </div>
 
           {isMounted && editor && (
@@ -163,8 +240,11 @@ export default function EditorPage() {
                 }`}
               />
               {contentError && (
-                <p className="text-sm text-red-500">{contentError}</p>
+                <p className="text-red-500 text-sm mt-1">{contentError}</p>
               )}
+              <div className="text-xs text-slate-500 flex justify-end">
+                <span>{contentCount}</span>
+              </div>
             </div>
           )}
 
