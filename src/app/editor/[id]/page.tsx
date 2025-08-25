@@ -1,12 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { auth, db } from "@/lib/firebase";
-import Placeholder from "@tiptap/extension-placeholder";
-import EditorToolbar from "@/components/EditorToolbar";
-import BulletList from "@tiptap/extension-bullet-list";
-import OrderedList from "@tiptap/extension-ordered-list";
 import {
   collection,
   addDoc,
@@ -15,29 +11,31 @@ import {
   updateDoc,
   serverTimestamp,
 } from "firebase/firestore";
-import { EditorContent, useEditor } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
+import JoditEditor from "jodit-react";
 
 export default function EditorPage() {
   const TITLE_MIN = 5;
   const TITLE_MAX = 120;
   const CONTENT_MIN = 50;
   const CONTENT_MAX = 1000;
+
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+  const editor = useRef(null);
 
   const [title, setTitle] = useState("");
   const [titleError, setTitleError] = useState("");
+  const [content, setContent] = useState("");
   const [contentError, setContentError] = useState("");
   const [isMounted, setIsMounted] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [titleCount, setTitleCount] = useState(0);
   const [contentCount, setContentCount] = useState(0);
+
   const titleLen = title.trim().length;
   const titleTooShort = titleLen < TITLE_MIN;
   const titleTooLong = titleLen > TITLE_MAX;
-
   const contentTooShort = contentCount < CONTENT_MIN;
   const contentTooLong = contentCount > CONTENT_MAX;
 
@@ -52,85 +50,38 @@ export default function EditorPage() {
     setIsMounted(true);
   }, []);
 
-  const editor = useEditor({
-    extensions: [
-      StarterKit.configure({
-        bulletList: false,
-        orderedList: false,
-      }),
-      OrderedList,
-      BulletList,
-      Placeholder.configure({
-        placeholder: "Write your blog here...",
-        showOnlyWhenEditable: true,
-        emptyEditorClass:
-          "is-editor-empty before:content-[attr(data-placeholder)] before:text-slate-400 before:float-left before:h-0 before:pointer-events-none",
-      }),
-    ],
-    content: "",
-    immediatelyRender: false,
-    editorProps: {
-      attributes: {
-        class:
-          "prose prose-slate max-w-none p-5 border border-slate-200 rounded-xl bg-slate-50 text-slate-800 min-h-[300px] focus:outline-none focus:ring-2 focus:ring-pink-400 focus:border-transparent transition-all duration-200 shadow-sm hover:shadow-md",
-        "data-placeholder": "Write your blog here...",
-      },
-    },
-    onCreate: ({ editor }) => {
-      const txt = editor
-        .getText()
-        .replace(/\u200b/g, "")
-        .trim();
-      setContentCount(txt.length);
-    },
-    onUpdate: ({ editor }) => {
-      const txt = editor
-        .getText()
-        .replace(/\u200b/g, "")
-        .trim();
-      setContentCount(txt.length);
-
-      if (txt.length > 0) {
-        setContentError("");
-      }
-    },
-  });
-
+  // Fetch post if editing
   useEffect(() => {
-    if (id !== "new" && editor) {
+    if (id !== "new") {
       const fetchPost = async () => {
         const docRef = doc(db, "posts", id);
         const snap = await getDoc(docRef);
-        if (snap.exists()) {
-          const data = snap.data();
-          setTitle(data.title || "");
-          editor.commands.setContent(data.content || "");
-        }
         if (snap.exists()) {
           const data = snap.data();
           const nextTitle = data.title || "";
           setTitle(nextTitle);
           setTitleCount(nextTitle.trim().length);
 
-          editor.commands.setContent(data.content || "");
-          const plain = editor
-            .getText()
-            .replace(/\u200b/g, "")
-            .trim();
+          const html = data.content || "";
+          setContent(html);
+
+          const plain = html.replace(/<[^>]+>/g, "").trim();
           setContentCount(plain.length);
         }
       };
       fetchPost();
     }
-  }, [id, editor]);
+  }, [id]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const user = auth.currentUser;
     if (!user) return alert("You must be logged in");
 
-    const plainText = editor?.getText().trim() || "";
+    const plainText = content.replace(/<[^>]+>/g, "").trim(); // strip HTML
     let hasError = false;
+
+    // Title validation
     if (!title.trim()) {
       setTitleError("Title is required");
       hasError = true;
@@ -145,6 +96,8 @@ export default function EditorPage() {
     } else {
       setTitleError("");
     }
+
+    // Content validation
     if (!plainText) {
       setContentError("Content is required");
       hasError = true;
@@ -162,14 +115,13 @@ export default function EditorPage() {
 
     if (hasError) return;
 
-    const htmlContent = editor?.getHTML() || "";
     setIsSubmitting(true);
 
     try {
       if (id === "new") {
         await addDoc(collection(db, "posts"), {
           title,
-          content: htmlContent,
+          content,
           authorId: user.uid,
           authorName: user.displayName || "Anonymous",
           createdAt: serverTimestamp(),
@@ -177,7 +129,7 @@ export default function EditorPage() {
       } else {
         await updateDoc(doc(db, "posts", id), {
           title,
-          content: htmlContent,
+          content,
           updatedAt: serverTimestamp(),
         });
       }
@@ -189,6 +141,16 @@ export default function EditorPage() {
       setIsSubmitting(false);
     }
   };
+
+  const joditConfig = {
+    readonly: false,
+    height: 400,
+    toolbarAdaptive: false,
+    showCharsCounter: false,
+    showWordsCounter: false,
+    placeholder: "Write your blog here...",
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 py-8">
       <div className="max-w-3xl mx-auto p-6 bg-white rounded-xl shadow-sm border border-slate-200">
@@ -197,6 +159,7 @@ export default function EditorPage() {
         </h1>
 
         <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Title Input */}
           <div>
             <input
               type="text"
@@ -221,7 +184,6 @@ export default function EditorPage() {
                   : "border-slate-200 focus:ring-pink-400"
               }`}
             />
-
             {titleError && (
               <p className="text-red-500 text-sm mt-1">{titleError}</p>
             )}
@@ -230,14 +192,42 @@ export default function EditorPage() {
             </div>
           </div>
 
-          {isMounted && editor && (
+          {/* Jodit Editor */}
+          {isMounted && (
             <div className="space-y-2">
-              <EditorToolbar editor={editor} />
-              <EditorContent
-                editor={editor}
-                className={`rounded-lg ${
-                  contentError ? "border border-red-500" : ""
-                }`}
+              <JoditEditor
+                ref={editor}
+                value={content}
+                config={{
+                  height: 400,
+                  readonly: false,
+                  toolbarAdaptive: false,
+                  toolbarSticky: false,
+                  buttons: [
+                    "bold",
+                    "italic",
+                    "underline",
+                    "|",
+                    "ul",
+                    "ol",
+                    "|",
+                    "link",
+                    "strikethrough",
+                    "superscript",
+                    "subscript",
+                    "copy",
+                    "cut",
+                    "paste",
+                  ],
+                }}
+                onBlur={(newContent) => {
+                  setContent(newContent);
+                  const plain = newContent.replace(/<[^>]+>/g, "").trim();
+                  setContentCount(plain.length);
+                  if (plain.length > 0) {
+                    setContentError("");
+                  }
+                }}
               />
               {contentError && (
                 <p className="text-red-500 text-sm mt-1">{contentError}</p>
@@ -248,6 +238,7 @@ export default function EditorPage() {
             </div>
           )}
 
+          {/* Submit Button */}
           <div className="flex justify-end">
             <button
               type="submit"
@@ -264,6 +255,7 @@ export default function EditorPage() {
         </form>
       </div>
 
+      {/* Success Modal */}
       {showModal && (
         <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
           <div className="bg-white p-6 rounded-xl text-center max-w-sm w-full shadow-lg relative">
@@ -276,7 +268,6 @@ export default function EditorPage() {
             >
               ✖
             </button>
-
             <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -297,7 +288,7 @@ export default function EditorPage() {
               Post Published!
             </h3>
             <p className="text-slate-600 mb-4">
-              Your post was successfully saved.
+              Your post was successfully published.
             </p>
           </div>
         </div>

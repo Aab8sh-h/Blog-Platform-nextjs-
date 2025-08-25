@@ -14,7 +14,7 @@ export default function Navbar() {
         className="text-2xl font-bold text-coral-500 hover:text-coral-600 transition-colors flex items-center gap-1"
       >
         <span className="text-sky-400">✍️</span>
-        <span>SereneBlog</span>
+        <span>NextBlog.com</span>
       </Link>
 
       <div className="flex items-center gap-6">
